@@ -7,7 +7,16 @@
 <link rel="icon" href="assets/img/favicon-r.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="is-loading">
+<noscript><style>.site-loader{display:none;}body.is-loading{overflow:visible;}</style></noscript>
+
+<div class="site-loader" role="status" aria-live="polite" aria-label="読み込み中">
+  <div class="site-loader__inner">
+    <div class="site-loader__ring" aria-hidden="true"></div>
+    <p class="site-loader__text">Loading<span class="site-loader__dots" aria-hidden="true"></span></p>
+  </div>
+</div>
+
 
 <header class="site-header">
   <a href="index.html" class="brand">

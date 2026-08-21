@@ -1,5 +1,34 @@
 // Roegadyn Symphonic Ensemble — shared front-end behaviour
 
+// ページ読み込み完了までローディング画面を表示する
+(() => {
+  const loader = document.querySelector('.site-loader');
+  if (!loader) return;
+
+  const MIN_VISIBLE_MS = 500;   // 一瞬だけ点滅するのを防ぐ最短表示時間
+  const MAX_WAIT_MS = 10000;    // 画像が重い/失敗した場合の保険
+  const startedAt = Date.now();
+  let done = false;
+
+  const hide = () => {
+    if (done) return;
+    done = true;
+    const wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - startedAt));
+    setTimeout(() => {
+      loader.classList.add('is-hidden');
+      document.body.classList.remove('is-loading');
+      loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+    }, wait);
+  };
+
+  if (document.readyState === 'complete') {
+    hide();
+  } else {
+    window.addEventListener('load', hide);
+  }
+  setTimeout(hide, MAX_WAIT_MS);
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   // Mobile nav toggle
   const toggle = document.querySelector('.nav-toggle');
@@ -102,6 +131,33 @@ document.addEventListener('DOMContentLoaded', () => {
         activeFormation = btn.dataset.filterFormation;
         applyFilters();
       });
+    });
+  }
+
+  // 検索タグの補足説明（?アイコン）— タップでも開閉できるように
+  const helpButtons = document.querySelectorAll('.filter-help');
+  if (helpButtons.length) {
+    const closeAll = except => {
+      helpButtons.forEach(btn => {
+        if (btn === except) return;
+        btn.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    };
+
+    helpButtons.forEach(btn => {
+      btn.addEventListener('click', event => {
+        event.stopPropagation();
+        const open = !btn.classList.contains('is-open');
+        closeAll(btn);
+        btn.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    });
+
+    document.addEventListener('click', () => closeAll(null));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeAll(null);
     });
   }
 });

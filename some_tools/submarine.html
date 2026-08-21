@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roegatet Submarine Calculator</title>
+  <meta name="description" content="FFXIV潜水艦の構成・ステータス・航路をブラウザで計算するツール">
+  <link rel="icon" href="../assets/img/favicon-r.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/tools.css">
+</head>
+<body class="is-loading">
+<noscript><style>.site-loader{display:none;}body.is-loading{overflow:visible;}</style></noscript>
+
+<div class="site-loader" role="status" aria-live="polite" aria-label="読み込み中">
+  <div class="site-loader__inner">
+    <div class="site-loader__ring" aria-hidden="true"></div>
+    <p class="site-loader__text">Loading<span class="site-loader__dots" aria-hidden="true"></span></p>
+  </div>
+</div>
+
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="ルガテット公式サイトへ戻る">
+      <span class="brand__logo">
+        <img src="../assets/img/Roegatet_BackOnly.png" alt="" class="brand__logo-bg">
+        <img src="../assets/img/Roegatet_LogoOnly.png" alt="Roegadyn Symphonic Ensemble" class="brand__logo-mark">
+      </span>
+      <span class="brand__text">
+        <span class="brand__title">ROEGADYN</span>
+        <span class="brand__subtitle">Symphonic Ensemble</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false">&#9776;</button>
+    <nav class="nav" aria-label="サイトメニュー">
+      <a href="../index.html">ホーム</a>
+      <a href="../history.html">年表・歴史</a>
+      <a href="../members.html">メンバー</a>
+      <a href="../songs.html">楽曲紹介</a>
+      <a href="submarine.html" aria-current="page">ツール</a>
+      <!-- 将来のツールページへのリンクはここへ追加 -->
+    </nav>
+  </header>
+
+  <main class="tool-main">
+    <section class="page-hero">
+      <p class="page-hero__eyebrow">FFXIV · SUBMERSIBLE BUILD CALCULATOR</p>
+      <h1><span class="title-bronze" aria-hidden="true">潜水艦構成計算機</span><span class="title-gold">潜水艦構成計算機</span></h1>
+      <p class="page-hero__lead"><span class="page-hero__lead-box">ランク・ステータス・パーツ・航路条件から、装備可能な構成を検索します。</span></p>
+    </section>
+
+    <form id="calculator" class="calculator">
+      <section class="panel panel--filters">
+        <div class="panel__heading">
+          <div>
+            <p class="section__eyebrow">03 · CONDITIONS</p>
+            <h2>検索条件</h2>
+          </div>
+          <div class="rank-field">
+            <label for="rank">潜水艦ランク</label>
+            <input id="rank" name="rank" type="number" min="1" max="145" value="145">
+            <output id="capacity">容量 —</output>
+          </div>
+        </div>
+
+        <div class="stat-table" id="stat-filters">
+          <div class="stat-table__head"><span>能力</span><span>最小</span><span>最大</span><span>完全一致</span></div>
+        </div>
+
+        <div class="actions">
+          <button class="button button--primary" type="submit">構成を検索</button>
+          <button class="button" id="reset-filters" type="button">条件をリセット</button>
+        </div>
+      </section>
+
+      <section class="panel panel--parts">
+        <div class="panel__heading">
+          <div>
+            <p class="section__eyebrow">02 · PARTS</p>
+            <h2>パーツ制限</h2>
+          </div>
+          <div class="parts-actions">
+            <button class="text-button" id="parts-all" type="button">すべて選択</button>
+            <button class="text-button" id="parts-normal" type="button">通常のみ</button>
+            <button class="text-button" id="parts-modified" type="button">改のみ</button>
+          </div>
+        </div>
+        <p class="help">選択したパーツだけを各スロットの候補にします。S＝Shark / U＝Unkiu / W＝Whale / C＝Coelacanth / Y＝Syldra、＋は改パーツです。</p>
+        <div id="part-selectors" class="part-selectors"></div>
+      </section>
+
+      <section class="panel panel--route">
+        <details id="route-details">
+          <summary>
+            <div>
+              <p class="section__eyebrow">01 · OPTIONAL ROUTE</p>
+              <h2>航路条件を追加</h2>
+            </div>
+            <span class="summary-hint">最大5海域</span>
+          </summary>
+          <div class="route-controls">
+            <label class="select-field">海図
+              <select id="map-select"></select>
+            </label>
+            <button class="text-button" id="clear-route" type="button">航路をクリア</button>
+          </div>
+          <div id="sector-list" class="sector-list"></div>
+          <div id="route-summary" class="route-summary" hidden></div>
+        </details>
+      </section>
+    </form>
+
+    <section class="results-section">
+      <div class="results-heading">
+        <div>
+          <p class="section__eyebrow">RESULTS</p>
+          <h2>検索結果</h2>
+        </div>
+        <div class="result-count">
+          <strong id="result-total">0</strong>
+          <span>件</span>
+          <small id="result-caption"></small>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <strong>条件に一致する構成がありません。</strong>
+        <span>容量、ランク、ステータス、パーツ制限を緩めてください。</span>
+      </div>
+
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th><button type="button" data-sort="code">構成</button></th>
+              <th><button type="button" data-sort="cost">容量</button></th>
+              <th><button type="button" data-sort="repair">修理</button></th>
+              <th><button type="button" data-sort="surveillance">探査</button></th>
+              <th><button type="button" data-sort="retrieval">収集</button></th>
+              <th><button class="is-sorted" type="button" data-sort="speed">速度 ↓</button></th>
+              <th><button type="button" data-sort="range">航続</button></th>
+              <th><button type="button" data-sort="favor">運</button></th>
+              <th id="time-header" hidden><button type="button" data-sort="duration">所要時間</button></th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="about-data">
+      <p>データ出典：FINAL FANTASY XIV ゲーム内シート（XIVAPI経由）。計算仕様・海域判定値は AutoRetainer（BSD-3-Clause）を参照して再実装しています。</p>
+      <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.</p>
+    </section>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/submarine-data.js"></script>
+  <script src="../js/submarine-calculator.js"></script>
+</body>
+</html>
