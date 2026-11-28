@@ -38,8 +38,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const isOpen = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(isOpen));
     });
+    const closeNav = () => {
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    };
     nav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => nav.classList.remove('is-open'));
+      link.addEventListener('click', closeNav);
+    });
+    // メニューの外をタップ / Esc で閉じる
+    document.addEventListener('click', event => {
+      if (!nav.contains(event.target) && !toggle.contains(event.target)) closeNav();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeNav();
     });
   }
 
@@ -144,6 +155,25 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.setAttribute('aria-expanded', 'false');
       });
     };
+
+    // 説明の吹き出しが画面の左右にはみ出さないよう、横位置をずらす
+    const EDGE_MARGIN = 10;
+    const placeTips = () => {
+      const viewport = document.documentElement.clientWidth;
+      helpButtons.forEach(btn => {
+        const tip = btn.querySelector('.filter-help__tip');
+        if (!tip) return;
+        btn.style.setProperty('--tip-shift', '0px');
+        const rect = tip.getBoundingClientRect();
+        let shift = 0;
+        if (rect.right > viewport - EDGE_MARGIN) shift = viewport - EDGE_MARGIN - rect.right;
+        else if (rect.left < EDGE_MARGIN) shift = EDGE_MARGIN - rect.left;
+        btn.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+      });
+    };
+    placeTips();
+    window.addEventListener('resize', placeTips);
+    window.addEventListener('load', placeTips);
 
     helpButtons.forEach(btn => {
       btn.addEventListener('click', event => {
