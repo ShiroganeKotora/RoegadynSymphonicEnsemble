@@ -1282,6 +1282,9 @@ summary:focus-visible{
 
 .hero{ min-height: 100svh; }
 
+/* スマホ幅でだけ効かせる改行 */
+br.sp-only{ display: none; }
+
 /* ==========================================================================
    タブレット・スマホ幅向けの調整
    ========================================================================== */
@@ -1342,6 +1345,8 @@ summary:focus-visible{
   }
 
   .site-footer{ padding: 40px 20px 32px; font-size: 12px; }
+  .site-footer p{ word-break: keep-all; overflow-wrap: anywhere; }
+  br.sp-only{ display: inline; }
 }
 
 @media (max-width: 360px){
